@@ -4,13 +4,10 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="color-scheme" content="light" />
-    <title>AIWorker</title>
+    <title>AI-CC3</title>
 
-    <!-- Required for Office Add-ins. Keep this as the only external library. -->
-    <script
-      src="https://appsforoffice.microsoft.com/lib/1/hosted/office.js"
-      type="text/javascript"
-    ></script>
+    <!-- Required for Office Add-ins. Keep this as the only external JS library. -->
+    <script src="https://appsforoffice.microsoft.com/lib/1/hosted/office.js" type="text/javascript"></script>
 
     <style>
       :root {
@@ -22,11 +19,12 @@
         --surface: #ffffff;
         --surface-soft: #f6f8fb;
         --border: #e4e8ef;
+        --border-strong: #d7dde6;
         --text: #111827;
         --muted: #6b7280;
         --danger: #b42318;
         --radius: 14px;
-        --shadow: 0 6px 18px rgba(15, 23, 42, 0.06);
+        --shadow: 0 5px 14px rgba(15, 23, 42, 0.05);
       }
 
       * {
@@ -74,17 +72,12 @@
         min-width: 0;
       }
 
-      .brand-logo {
-        width: 38px;
-        height: 38px;
-        border-radius: 12px;
-        background: linear-gradient(135deg, var(--rsm-cyan), var(--rsm-green));
-        color: #fff;
-        display: grid;
-        place-items: center;
-        font-weight: 800;
-        letter-spacing: 0.03em;
+      .brand img {
+        width: 92px;
+        max-width: 32vw;
+        height: auto;
         flex: 0 0 auto;
+        display: block;
       }
 
       .brand-title {
@@ -154,7 +147,7 @@
 
       .textarea {
         width: 100%;
-        min-height: 112px;
+        min-height: 108px;
         resize: vertical;
         padding: 12px;
         border: 1px solid var(--border);
@@ -163,9 +156,7 @@
         color: var(--text);
         outline: none;
         line-height: 1.55;
-        transition:
-          border-color 120ms ease,
-          box-shadow 120ms ease;
+        transition: border-color 120ms ease, box-shadow 120ms ease;
       }
 
       .textarea::placeholder {
@@ -175,6 +166,50 @@
       .textarea:focus {
         border-color: var(--rsm-cyan);
         box-shadow: 0 0 0 3px rgba(25, 167, 223, 0.12);
+      }
+
+      .scope-options {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 8px;
+        margin-top: 10px;
+      }
+
+      .scope-option {
+        position: relative;
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        padding: 11px 12px;
+        border: 1px solid var(--border);
+        border-radius: 13px;
+        background: var(--surface-soft);
+        cursor: pointer;
+      }
+
+      .scope-option input {
+        margin-top: 2px;
+        accent-color: var(--rsm-cyan);
+      }
+
+      .scope-option-title {
+        display: block;
+        color: var(--rsm-navy);
+        font-weight: 750;
+        line-height: 1.2;
+      }
+
+      .scope-option-desc {
+        display: block;
+        margin-top: 3px;
+        color: var(--muted);
+        font-size: 12px;
+        line-height: 1.35;
+      }
+
+      .scope-option:has(input:checked) {
+        background: #eef8fd;
+        border-color: #bfe7f7;
       }
 
       .quick-actions {
@@ -194,16 +229,12 @@
         padding: 10px 11px;
         cursor: pointer;
         font-weight: 650;
-        transition:
-          background 120ms ease,
-          border-color 120ms ease,
-          transform 120ms ease;
+        transition: background 120ms ease, border-color 120ms ease;
       }
 
       .chip:hover {
         background: #eef8fd;
         border-color: #cbeaf7;
-        transform: translateY(-1px);
       }
 
       .actions {
@@ -221,10 +252,7 @@
         cursor: pointer;
         font-weight: 750;
         line-height: 1.2;
-        transition:
-          opacity 120ms ease,
-          transform 120ms ease,
-          box-shadow 120ms ease;
+        transition: opacity 120ms ease, transform 120ms ease;
       }
 
       .btn:hover {
@@ -239,13 +267,11 @@
       .btn-primary {
         background: var(--rsm-cyan);
         color: #fff;
-        box-shadow: 0 8px 16px rgba(25, 167, 223, 0.18);
       }
 
       .btn-success {
         background: var(--rsm-green);
         color: #fff;
-        box-shadow: 0 8px 16px rgba(71, 165, 54, 0.16);
       }
 
       .scope-text {
@@ -272,7 +298,7 @@
       }
 
       .empty-state {
-        border: 1px dashed #d7dde6;
+        border: 1px dashed var(--border-strong);
         background: #fbfcfe;
         border-radius: 13px;
         padding: 18px 14px;
@@ -333,7 +359,7 @@
         text-align: center;
       }
 
-      @media (max-width: 360px) {
+      @media (max-width: 380px) {
         .app {
           padding: 12px;
         }
@@ -352,6 +378,11 @@
       }
 
       @media (min-width: 560px) {
+        .quick-actions,
+        .scope-options {
+          grid-template-columns: repeat(2, 1fr);
+        }
+
         .quick-actions {
           grid-template-columns: repeat(3, 1fr);
         }
@@ -369,7 +400,6 @@
           <img
             src="https://www.goodsports.org/assets/RSM-Standard-Logo-RGB.png"
             alt="RSM Indonesia"
-            style="width: 100px"
           />
           <div>
             <h1 class="brand-title">AI-CC3</h1>
@@ -383,8 +413,8 @@
         <div class="section-head">
           <div>
             <h2 class="section-title">Prompt</h2>
-            <p class="section-caption">
-              Instruksi akan diproses untuk seluruh presentasi.
+            <p id="promptCaption" class="section-caption">
+              Instruksi akan diproses sesuai scope yang dipilih.
             </p>
           </div>
         </div>
@@ -393,39 +423,26 @@
           id="promptInput"
           class="textarea"
           rows="4"
-          placeholder="Contoh: periksa typo di seluruh presentasi"
+          placeholder="Contoh: periksa typo"
         ></textarea>
 
         <div class="quick-actions" aria-label="Quick prompts">
-          <button
-            type="button"
-            class="chip"
-            data-prompt="periksa typo di seluruh presentasi"
-          >
+          <button type="button" class="chip" data-prompt="periksa typo">
             Typo Check
           </button>
           <button
             type="button"
             class="chip"
-            data-prompt="cek kata bahasa inggris lalu italic kan di seluruh presentasi"
+            data-prompt="cek kata bahasa inggris lalu italic kan"
           >
             English → Italic
           </button>
           <button
             type="button"
             class="chip"
-            data-prompt="buatkan executive summary dari seluruh presentasi"
+            data-prompt="buatkan executive summary"
           >
             Generate Text
-          </button>
-        </div>
-
-        <div class="actions">
-          <button id="scanBtn" type="button" class="btn btn-primary">
-            Scan / Generate
-          </button>
-          <button id="applyBtn" type="button" class="btn btn-success">
-            Apply
           </button>
         </div>
       </section>
@@ -435,9 +452,21 @@
           <div>
             <h2 class="section-title">Scope</h2>
             <p id="scopeInfo" class="scope-text">
-              Entire presentation · all slides
+              Menunggu host Office...
             </p>
           </div>
+        </div>
+        <div id="scopeOptions" class="scope-options"></div>
+      </section>
+
+      <section class="section compact">
+        <div class="actions">
+          <button id="scanBtn" type="button" class="btn btn-primary">
+            Scan / Generate
+          </button>
+          <button id="applyBtn" type="button" class="btn btn-success">
+            Apply
+          </button>
         </div>
       </section>
 
@@ -474,34 +503,201 @@
     </main>
 
     <script>
-      // Tiny UI helper only. Core logic will live in app.js later.
-      document.addEventListener("DOMContentLoaded", function () {
-        document.querySelectorAll(".chip").forEach(function (button) {
-          button.addEventListener("click", function () {
-            var promptInput = document.getElementById("promptInput");
-            if (promptInput) promptInput.value = button.dataset.prompt || "";
-          });
-        });
+      (function () {
+        var HOST_CONFIG = {
+          Word: {
+            label: "Word",
+            caption: "Instruksi akan diproses untuk Word sesuai scope yang dipilih.",
+            defaultScope: "document_body",
+            scopes: [
+              {
+                value: "document_body",
+                title: "All document",
+                desc: "Seluruh isi dokumen Word."
+              },
+              {
+                value: "selection",
+                title: "Selected text",
+                desc: "Hanya teks yang sedang dipilih."
+              }
+            ]
+          },
+          PowerPoint: {
+            label: "PowerPoint",
+            caption: "Instruksi akan diproses untuk PowerPoint sesuai scope yang dipilih.",
+            defaultScope: "active_slide",
+            scopes: [
+              {
+                value: "active_slide",
+                title: "Active slide",
+                desc: "Hanya slide yang sedang aktif."
+              },
+              {
+                value: "entire_presentation",
+                title: "All slides",
+                desc: "Seluruh slide dalam presentasi."
+              }
+            ]
+          },
+          Excel: {
+            label: "Excel",
+            caption: "Instruksi akan diproses untuk Excel sesuai scope yang dipilih.",
+            defaultScope: "selected_range",
+            scopes: [
+              {
+                value: "selected_range",
+                title: "Selected range",
+                desc: "Hanya range atau cell yang dipilih."
+              },
+              {
+                value: "active_sheet",
+                title: "Active sheet",
+                desc: "Worksheet aktif. Fitur ini disiapkan untuk phase berikutnya."
+              }
+            ]
+          },
+          Browser: {
+            label: "Browser",
+            caption: "UI preview mode. Buka dari Office untuk menjalankan Office API.",
+            defaultScope: "document_body",
+            scopes: [
+              {
+                value: "document_body",
+                title: "All document",
+                desc: "Preview default untuk Word."
+              },
+              {
+                value: "selection",
+                title: "Selected text",
+                desc: "Preview scope pilihan."
+              }
+            ]
+          }
+        };
 
-        if (window.Office && Office.onReady) {
-          Office.onReady(function (info) {
-            var hostBadge = document.getElementById("hostBadge");
-            var statusBox = document.getElementById("statusBox");
+        function getEl(id) {
+          return document.getElementById(id);
+        }
 
-            if (info && info.host) {
-              if (hostBadge) hostBadge.textContent = info.host;
-              if (statusBox)
-                statusBox.textContent =
-                  "Office siap. Scope: seluruh presentasi.";
-            } else {
-              if (hostBadge) hostBadge.textContent = "✓";
-              if (statusBox)
-                statusBox.textContent =
-                  "UI berhasil dimuat. Buka dari PowerPoint untuk menggunakan Office API.";
-            }
+        function escapeHtml(value) {
+          return String(value || "")
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/\"/g, "&quot;")
+            .replace(/'/g, "&#039;");
+        }
+
+        function setStatus(message) {
+          var statusBox = getEl("statusBox");
+          if (statusBox) statusBox.textContent = message || "";
+        }
+
+        function setHostBadge(value) {
+          var hostBadge = getEl("hostBadge");
+          if (hostBadge) hostBadge.textContent = value || "Unknown";
+        }
+
+        function setScopeInfo(message) {
+          var scopeInfo = getEl("scopeInfo");
+          if (scopeInfo) scopeInfo.textContent = message || "";
+        }
+
+        function getSelectedScope() {
+          var checked = document.querySelector('input[name="scopeMode"]:checked');
+          return checked ? checked.value : "document_body";
+        }
+
+        function renderScopeOptions(hostName) {
+          var config = HOST_CONFIG[hostName] || HOST_CONFIG.Browser;
+          var box = getEl("scopeOptions");
+          if (!box) return;
+
+          box.innerHTML = config.scopes
+            .map(function (scope) {
+              var checked = scope.value === config.defaultScope ? "checked" : "";
+              return (
+                '<label class="scope-option">' +
+                '<input type="radio" name="scopeMode" value="' +
+                escapeHtml(scope.value) +
+                '" ' +
+                checked +
+                " />" +
+                "<span>" +
+                '<span class="scope-option-title">' +
+                escapeHtml(scope.title) +
+                "</span>" +
+                '<span class="scope-option-desc">' +
+                escapeHtml(scope.desc) +
+                "</span>" +
+                "</span>" +
+                "</label>"
+              );
+            })
+            .join("");
+
+          setScopeInfo("Scope aktif: " + getSelectedScope());
+
+          document.querySelectorAll('input[name="scopeMode"]').forEach(function (input) {
+            input.addEventListener("change", function () {
+              setScopeInfo("Scope aktif: " + getSelectedScope());
+            });
           });
         }
-      });
+
+        function configureHost(hostName, platform) {
+          var normalizedHost = hostName || "Browser";
+          var config = HOST_CONFIG[normalizedHost] || HOST_CONFIG.Browser;
+          var caption = getEl("promptCaption");
+
+          setHostBadge(config.label);
+          if (caption) caption.textContent = config.caption;
+          renderScopeOptions(normalizedHost);
+
+          if (normalizedHost === "Browser") {
+            setStatus("UI berhasil dimuat. Buka dari Word web untuk menggunakan Office API.");
+          } else {
+            setStatus("Office siap. Host: " + normalizedHost + (platform ? " · " + platform : ""));
+          }
+        }
+
+        function bindQuickPrompts() {
+          document.querySelectorAll(".chip").forEach(function (button) {
+            button.addEventListener("click", function () {
+              var promptInput = getEl("promptInput");
+              if (promptInput) promptInput.value = button.dataset.prompt || "";
+            });
+          });
+        }
+
+        function exposeHelpers() {
+          window.AIWorkerUI = {
+            getPrompt: function () {
+              var input = getEl("promptInput");
+              return input ? input.value.trim() : "";
+            },
+            getSelectedScope: getSelectedScope,
+            setStatus: setStatus,
+            setHostBadge: setHostBadge,
+            renderScopeOptions: renderScopeOptions,
+            configureHost: configureHost
+          };
+        }
+
+        document.addEventListener("DOMContentLoaded", function () {
+          bindQuickPrompts();
+          exposeHelpers();
+          renderScopeOptions("Browser");
+
+          if (window.Office && Office.onReady) {
+            Office.onReady(function (info) {
+              configureHost(info && info.host ? info.host : "Browser", info && info.platform ? info.platform : "");
+            });
+          } else {
+            configureHost("Browser", "");
+          }
+        });
+      })();
     </script>
   </body>
 </html>
